@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP PANEL & BUG HUB v6.2 - ANTLEZING CLOUD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #050508;
+            overflow-x: hidden;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Neon Red for Login Gate */
+        .neon-border-red {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+        .neon-text-red { text-shadow: 0 0 10px rgba(239, 68, 68, 0.8); }
+
+        /* Red Pill Button */
+        .antlezing-btn {
+            background: #ef4444;
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+        }
+        .antlezing-btn:hover {
+            box-shadow: 0 0 35px rgba(239, 68, 68, 1);
+            transform: scale(1.02);
+        }
+
+        /* Floating Icon Animation */
+        @keyframes floatUpDown {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating-icon {
+            animation: floatUpDown 3s ease-in-out infinite;
+        }
+        .floating-icon-delayed {
+            animation: floatUpDown 3s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
+
+        /* Glassmorphism Bottom Navigation Dock */
+        .bottom-dock {
+            background: rgba(12, 12, 20, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .active-squircle {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+        }
+
+        /* Styling modal "Screenshot_20260606_102625.jpg" */
+        .bug-success-card {
+            background-color: #1c1c24;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col justify-between pb-28">
+
+    <!-- SCREEN 1: LOGIN GATE (NEON MERAH JALUR ANTLEZING) -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex flex-col justify-center items-center bg-[#020204] px-4">
+        <div class="w-full max-w-sm bg-[#0a0a0f] p-8 rounded-3xl neon-border-red text-center relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-28 h-28 bg-red-600/10 rounded-full blur-2xl"></div>
+            <div class="w-16 h-16 bg-red-950/40 border border-red-500/30 rounded-full flex items-center justify-center text-red-500 text-2xl mx-auto mb-4 shadow-[0_0_15px_rgba(239,68,68,0.2)] floating-icon">
+                <i class="fa-solid fa-fingerprint text-red-500 animate-pulse"></i>
+            </div>
+            <h2 class="font-orbitron font-black text-2xl tracking-widest text-red-500 neon-text-red mb-1">ANTLEZING SECURE</h2>
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mb-6 font-mono">AUTHORIZED GATEWAY v6.2</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1">USERNAME ACCESS:</label>
+                    <input type="text" id="login-user" placeholder="Ketik Username..." class="w-full bg-[#030305] border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-red-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono text-slate-400 mb-1">SECRET KEY:</label>
+                    <input type="password" id="login-pass" placeholder="Ketik Sandi Rahasia..." class="w-full bg-[#030305] border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-red-500 transition-all">
+                </div>
+                
+                <!-- Tombol Berdasarkan Screenshot_20260606_161619.jpg -->
+                <button onclick="handleLoginAttempt()" class="w-full h-14 antlezing-btn text-white font-orbitron font-bold text-sm tracking-widest hover:opacity-95 transition-all mt-4 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-fingerprint text-xl animate-pulse"></i> CHECK ACCESS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY UTK SIDEBAR LACI -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/75 z-40 hidden transition-opacity duration-300" onclick="toggleSidebar(false)"></div>
+
+    <!-- SIDEBAR LACI SETENGAH LAYAR -->
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 h-full w-1/2 max-w-[50vw] bg-[#0c0c14] border-r border-slate-800/80 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out shadow-2xl flex flex-col justify-between p-4">
+        <div class="space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800/80 pb-3">
+                <span class="font-orbitron font-bold text-xs text-purple-400 tracking-wider">PRESET SETTINGS</span>
+                <button onclick="toggleSidebar(false)" class="text-slate-400 hover:text-slate-100"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+
+            <!-- Avatar & Change Photo Picker -->
+            <div class="flex flex-col items-center text-center space-y-3">
+                <div class="relative group cursor-pointer" onclick="triggerProfilePicUpload()">
+                    <img id="sidebar-avatar" src="https://placehold.co/100x100/312e81/ffffff?text=VIP" alt="Avatar" class="w-16 h-16 rounded-full border-2 border-purple-500/40 object-cover shadow-lg">
+                    <div class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
+                        <i class="fa-solid fa-camera text-white text-xs"></i>
+                    </div>
+                </div>
+                <div>
+                    <button onclick="triggerProfilePicUpload()" class="text-[10px] bg-purple-900/30 border border-purple-500/40 text-purple-300 px-2 py-1 rounded hover:bg-purple-900/50 transition-all font-semibold uppercase tracking-wider">
+                        Ganti Foto
+                    </button>
+                    <input type="file" id="profile-pic-input" accept="image/*" class="hidden" onchange="handleProfilePicChange(event)">
+                </div>
+            </div>
+
+            <!-- Ganti Password Account (Dengan Persetujuan Owner) -->
+            <div class="space-y-3 border-t border-slate-800/80 pt-4">
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-widest block">Ganti Password (Butuh Acc):</span>
+                <div>
+                    <input type="password" id="new-pwd-input" placeholder="Password Baru..." class="w-full bg-[#06060a] border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                </div>
+                <button onclick="requestPasswordChange()" class="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-orbitron text-[10px] font-bold rounded-lg uppercase tracking-wider transition-all">
+                    Minta Acc Owner
+                </button>
+                <div id="pwd-request-status" class="text-[9px] font-mono text-slate-500 mt-1 uppercase text-center">
+                    Belum ada pengajuan
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-800/80 pt-4">
+            <button onclick="handleLogout()" class="w-full py-2 bg-slate-900 border border-slate-800 hover:bg-rose-950/20 hover:border-rose-500/30 text-rose-400 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
+                LOGOUT SESSION
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN APP HEADER -->
+    <header id="main-app-header" class="hidden w-full bg-[#0a0a10]/95 border-b border-purple-500/10 px-4 py-4 flex justify-between items-center z-10">
+        <!-- Tombol Garis Tiga Hamburger -->
+        <button onclick="toggleSidebar(true)" class="w-10 h-10 rounded-xl bg-purple-950/30 border border-purple-500/20 flex items-center justify-center text-purple-400 hover:text-white transition-all shadow-md floating-icon">
+            <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        
+        <!-- User Display Header (9664de4e393a8d24879b0bfea26624ca.png) -->
+        <div class="flex items-center gap-3">
+            <span class="font-orbitron font-bold text-sm text-purple-400 tracking-wider">Hai, <span id="header-user-display">User</span></span>
+            <div class="relative">
+                <img id="header-avatar" src="https://placehold.co/100x100/312e81/ffffff?text=VIP" alt="User Avatar" class="w-9 h-9 rounded-full border border-purple-500/30 object-cover shadow-md floating-icon-delayed">
+            </div>
+        </div>
+    </header>
+
+    <!-- APP INTERFACE MAIN CONTENT CONTAINER -->
+    <main id="app-interface" class="hidden flex-grow w-full max-w-md mx-auto p-4 pt-4">
+
+        <!-- HEADER STATUS DETAIL BAR -->
+        <div class="w-full bg-[#11111a] border border-purple-500/10 p-4 rounded-2xl flex items-center justify-between mb-6 relative overflow-hidden">
+            <div class="flex items-center gap-4">
+                <!-- Avatar Display -->
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-600 to-pink-500 p-0.5 shadow-lg floating-icon">
+                    <img id="detail-avatar" src="https://placehold.co/100x100/312e81/ffffff?text=VIP" class="w-full h-full rounded-full object-cover">
+                </div>
+                <div>
+                    <h2 id="display-username" class="font-orbitron font-black text-md text-slate-100 tracking-wide">User</h2>
+                    <div class="flex items-center gap-2 mt-0.5 font-mono text-[10px]">
+                        <span class="text-purple-400 uppercase font-bold">Role: <span id="display-role">USER</span></span>
+                        <span class="text-slate-600">•</span>
+                        <span id="display-expiry-badge" class="text-pink-400 font-semibold">Exp: Selamanya</span>
+                    </div>
+                </div>
+            </div>
+            <!-- WAKTU REALTIME DI SEBELAH FOTO PROFIL (WIDGET DETIK) -->
+            <div class="text-right z-10">
+                <span class="text-[10px] font-mono text-slate-500 uppercase tracking-widest block">Sore Realtime</span>
+                <span id="live-clock" class="text-sm font-mono font-bold text-cyan-400 neon-text-blue">16:30:00</span>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: MENU UTAMA - WAKTU SALAT REAL-TIME INDONESIA ==================== -->
+        <div id="tab-panel-content" class="space-y-4">
+            <div class="border-b border-emerald-500/20 pb-2 mb-2">
+                <h3 class="font-orbitron text-xs font-bold text-emerald-400 tracking-wider uppercase">JADWAL SALAT REAL-TIME</h3>
+            </div>
+            
+            <!-- Lokasi Selector -->
+            <div class="bg-[#0b1410] border border-emerald-500/20 p-4 rounded-xl space-y-3">
+                <div class="flex justify-between items-center">
+                    <label class="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">PILIH DAERAH / WILAYAH:</label>
+                    <span class="text-[10px] text-emerald-400 font-bold animate-pulse"><i class="fa-solid fa-location-dot"></i> LIVE</span>
+                </div>
+                <select id="prayer-city-select" onchange="updatePrayerTimes()" class="w-full bg-[#050907] border border-emerald-500/20 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none">
+                    <option value="Bandar Lampung">Bandar Lampung, Lampung</option>
+                    <option value="Jakarta">DKI Jakarta</option>
+                    <option value="Bandung">Bandung, Jawa Barat</option>
+                    <option value="Surabaya">Surabaya, Jawa Timur</option>
+                    <option value="Medan">Medan, Sumatera Utara</option>
+                    <option value="Makassar">Makassar, Sulawesi Selatan</option>
+                    <option value="Balikpapan">Balikpapan, Kalimantan Timur</option>
+                </select>
+            </div>
+
+            <!-- Countdown Box -->
+            <div class="bg-[#0e0f17] border border-cyan-500/20 p-4 rounded-xl text-center relative overflow-hidden shadow-md">
+                <span class="text-[9px] font-mono text-slate-400 uppercase tracking-widest block mb-1">MENUJU WAKTU SALAT BERIKUTNYA</span>
+                <h2 id="next-prayer-countdown" class="font-orbitron text-2xl font-black text-cyan-400 neon-text-blue animate-pulse">00:00:00</h2>
+                <p id="next-prayer-name" class="text-[11px] text-slate-400 font-mono mt-1 uppercase">MEMUAT DATA JADWAL...</p>
+            </div>
+
+            <!-- Kartu Waktu Salat Grid -->
+            <div id="prayer-times-grid" class="grid grid-cols-2 gap-3">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: MENU BUG (SIMULASI PURPLE HUB) ==================== -->
+        <div id="tab-bug-content" class="hidden space-y-5">
+            <div class="grid grid-cols-2 gap-4">
+                <button class="py-3 bg-purple-950/30 border border-purple-500 text-purple-400 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_10px_rgba(168,85,247,0.05)]">
+                    <i class="fa-solid fa-mobile-screen-button"></i> BUG NOMOR
+                </button>
+                <button class="py-3 bg-[#0c0c12] border border-slate-800 text-slate-500 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-users"></i> BUG GROUP
+                </button>
+            </div>
+
+            <!-- Form Isian Simulasi -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono font-bold tracking-widest text-slate-400 mb-2 uppercase">NOMOR TARGET</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3.5 text-purple-500"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                        <input type="text" id="bug-target-phone" placeholder="Contoh: +628595xxxxxxxx" class="w-full bg-[#0c0c12] border border-slate-800 focus:border-purple-500/50 rounded-xl pl-10 pr-4 py-3.5 text-sm text-slate-200 focus:outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">PILIH BUG</label>
+                        <span class="text-[9px] text-slate-500 font-mono tracking-tighter">TikTok: @apk_bug777</span>
+                    </div>
+                    <select class="w-full bg-[#0c0c12] border border-slate-800 focus:border-purple-500/50 rounded-xl px-4 py-3.5 text-sm text-slate-300 focus:outline-none appearance-none cursor-pointer">
+                        <option>CRASH WHATSAPP ALPHA</option>
+                        <option>TEXT FLOOD EXPLOIT</option>
+                        <option>UI FREEZE BUFFER</option>
+                    </select>
+                </div>
+
+                <!-- Action Button Paling Bawah -->
+                <button onclick="triggerSimulatedAttack()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-fuchsia-500 text-white font-orbitron font-black text-sm rounded-2xl tracking-widest shadow-lg shadow-purple-900/30 hover:opacity-95 transition-all flex items-center justify-center gap-2 uppercase">
+                    <i class="fa-solid fa-rocket animate-pulse"></i> SEND BUG ATTACK
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: MENU TOOLS ==================== -->
+        <div id="tab-tools-content" class="hidden space-y-4">
+            <div class="border-b border-red-500/20 pb-2 mb-2">
+                <h3 class="font-orbitron text-xs font-bold text-red-500 tracking-wider uppercase">VIP Hack Tools v5</h3>
+            </div>
+
+            <!-- KOTAK MERAH: FITUR DOWNLOAD VIDEO NO WATERMARK -->
+            <div class="bg-[#1a0a0d] border border-red-500/50 p-5 rounded-2xl space-y-3 shadow-[0_0_15px_rgba(239,68,68,0.15)] relative">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono text-red-400 font-bold uppercase tracking-wider"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> DOWNLOADER NO WATERMARK</span>
+                    <span class="text-[8px] bg-red-500 text-white px-1.5 py-0.5 rounded font-mono font-bold">READY</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">Simpan video Tiktok, Reel, atau Shorts langsung tanpa watermark apa pun.</p>
+                <div>
+                    <input type="text" id="downloader-url" placeholder="Sematkan link url video..." class="w-full bg-[#0a0405] border border-red-500/30 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-red-500 transition-all">
+                </div>
+                <button onclick="simulateDownloader()" class="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-down"></i> PROSES DOWNLOAD
+                </button>
+                
+                <!-- Loading State Simulation -->
+                <div id="downloader-loader" class="hidden bg-[#0d0406] p-3 rounded-xl border border-red-500/20 flex flex-col items-center gap-2">
+                    <div class="w-full bg-slate-800 h-1 rounded-full overflow-hidden">
+                        <div id="downloader-progress" class="bg-red-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                    <span class="text-[9px] font-mono text-red-400 animate-pulse">MENYALURKAN VIDEO TANPA WATERMARK... <span id="downloader-percent">0</span>%</span>
+                </div>
+            </div>
+
+            <!-- SISANYA: SEDANG DALAM PERBAIKAN -->
+            <div class="min-h-[200px] flex flex-col justify-center items-center text-center px-4 bg-[#0a0505] border border-red-500/10 rounded-2xl p-6">
+                <div class="w-12 h-12 bg-red-950/20 border border-red-600/30 rounded-full flex items-center justify-center text-red-500 text-xl mb-3 animate-pulse">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+                <h2 class="font-orbitron font-black text-lg text-red-500 tracking-wider uppercase opacity-90" style="text-shadow: 0 0 10px rgba(239,68,68, 0.7);">
+                    SEDANG DALAM PERBAIKAN
+                </h2>
+                <p class="text-[10px] text-slate-500 font-mono mt-1 uppercase tracking-widest">Other Core Modules Maintenance Mode</p>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: MENU OWNER (HIJAU EMERALD ACC MANAGEMENT) ==================== -->
+        <div id="tab-owner-content" class="hidden space-y-6">
+            <div class="border-b border-emerald-500/20 pb-2">
+                <h3 class="font-orbitron text-xs font-bold text-emerald-400 tracking-wider uppercase">Owner Control Panel</h3>
+            </div>
+
+            <!-- PERMINTAAN GANTI SANDI BARU (V6) -->
+            <div class="bg-[#0b1410] border border-purple-500/30 p-5 rounded-2xl space-y-3 shadow-lg shadow-purple-950/25">
+                <h4 class="text-xs font-mono text-purple-400 uppercase tracking-widest font-bold"><i class="fa-solid fa-shield-halved text-purple-400 mr-1 animate-pulse"></i> Persetujuan Ganti Sandi</h4>
+                <div id="pwd-requests-box" class="space-y-2 text-xs font-mono max-h-40 overflow-y-auto">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Form Crate Akun -->
+            <div class="bg-[#0b1410] border border-emerald-500/20 p-5 rounded-2xl space-y-4">
+                <h4 class="text-xs font-mono text-emerald-400 uppercase tracking-widest font-bold">Crate New VIP Key</h4>
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-400 mb-1">NEW USERNAME:</label>
+                    <input type="text" id="new-username" placeholder="Masukkan nama..." class="w-full bg-[#050907] border border-emerald-500/20 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-400 mb-1">NEW PASSWORD:</label>
+                    <input type="text" id="new-password" placeholder="Masukkan password..." class="w-full bg-[#050907] border border-emerald-500/20 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                
+                <!-- PILIHAN MASA AKTIF EXPIRED AKUN -->
+                <div>
+                    <label class="block text-[11px] font-mono text-slate-400 mb-1">DURASI EXPIRED LISENSI:</label>
+                    <select id="new-expiry" class="w-full bg-[#050907] border border-emerald-500/20 rounded-xl px-3 py-2.5 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer">
+                        <option value="1">1 Menit (Tes Logout Otomatis)</option>
+                        <option value="60">1 Jam</option>
+                        <option value="1440">1 Hari</option>
+                        <option value="10080">7 Hari</option>
+                        <option value="never" selected>Selamanya (Lifetime)</option>
+                    </select>
+                </div>
+
+                <button onclick="handleCreateAccount()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase">
+                    Register To Firebase Cloud
+                </button>
+            </div>
+
+            <!-- Daftar Akun Terdaftar (Aktif & Expired) -->
+            <div class="space-y-2">
+                <span class="text-xs font-mono text-slate-400 flex items-center gap-1"><i class="fa-solid fa-users text-emerald-500"></i> DATABASE USER SYNCED:</span>
+                <div id="user-list-box" class="bg-[#050508] border border-slate-800 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2 text-xs font-mono">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- TABEL BLOKIR KHUSUS -->
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <span class="text-xs font-mono text-rose-400 flex items-center gap-1"><i class="fa-solid fa-ban text-rose-500"></i> DATABASE AKUN TERBLOKIR:</span>
+                <div id="banned-list-box" class="bg-[#0c0505] border border-rose-950/40 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 text-xs font-mono text-rose-300">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- EXPIRED & EXTEND MODAL DIALOG -->
+    <div id="extend-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm hidden px-4">
+        <div class="bg-[#0c0c14] border border-purple-500/30 rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-purple-950/50 text-purple-400 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-hourglass-half animate-spin"></i>
+            </div>
+            <h3 class="font-orbitron font-bold text-sm tracking-widest text-purple-400 mb-1">PERPANJANG LISENSI</h3>
+            <p class="text-[11px] text-slate-400 mb-4">Pilih durasi perpanjangan untuk akun: <span id="extend-username-target" class="text-white font-bold"></span></p>
+            
+            <select id="extend-duration-select" class="w-full bg-[#030305] border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-purple-500 mb-4 appearance-none text-center cursor-pointer">
+                <option value="1">Tambah 1 Menit (Tes)</option>
+                <option value="60">Tambah 1 Jam</option>
+                <option value="1440">Tambah 1 Hari</option>
+                <option value="10080">Tambah 7 Hari</option>
+                <option value="never">Jadikan Selamanya (Lifetime)</option>
+            </select>
+
+            <div class="flex gap-2">
+                <button onclick="closeExtendModal()" class="w-1/2 py-2 bg-slate-800 hover:bg-slate-700 font-mono text-[10px] font-bold text-white rounded-lg uppercase tracking-wider">Batal</button>
+                <button onclick="submitExtendAccount()" class="w-1/2 py-2 bg-purple-600 hover:bg-purple-500 font-mono text-[10px] font-bold text-white rounded-lg uppercase tracking-wider">Perbarui</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BUG SUCCESS MODAL ==================== -->
+    <div id="bug-success-modal" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 backdrop-blur-sm hidden px-6">
+        <div class="w-full max-w-xs bug-success-card p-8 rounded-3xl flex flex-col items-center text-center">
+            
+            <div class="w-24 h-24 rounded-full bg-[#22c55e] flex items-center justify-center text-white text-5xl mb-6 shadow-[0_0_25px_rgba(34,197,94,0.4)] animate-pulse">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+            <h3 class="text-white font-bold text-2xl tracking-wide mb-2">Bug Terkirim</h3>
+            <p class="text-slate-400 text-xs mb-6">Bug berhasil dikirim ke target:</p>
+
+            <div class="bg-[#121217] rounded-xl p-4 w-full flex items-center gap-3 border border-slate-800/80 mb-8">
+                <div class="w-10 h-10 rounded-xl bg-emerald-950/50 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="text-left">
+                    <span id="bug-success-target-num" class="text-white font-mono text-sm tracking-wide font-bold">+628595...</span>
+                </div>
+            </div>
+
+            <button onclick="closeBugSuccessModal()" class="w-full py-4 bg-[#22c55e] hover:bg-[#1db954] text-white font-orbitron font-extrabold text-sm rounded-2xl tracking-widest shadow-lg shadow-emerald-900/25 transition-all flex items-center justify-center gap-2">
+                SELESAI <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </div>
+        <span class="text-[10px] text-slate-500 font-mono tracking-wider mt-4 font-bold animate-pulse">@nexxecki</span>
+    </div>
+
+    <!-- ==================== NAVIGATION BOTTOM DOCK BAR ==================== -->
+    <div id="dock-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 w-[90%] max-w-sm h-20 bottom-dock rounded-2xl px-3 flex justify-between items-center z-40">
+        
+        <!-- Tab 1: Home/Panel (Waktu Salat) -->
+        <button onclick="switchTab('panel', this)" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl text-blue-400 transition-all floating-icon">
+            <i class="fa-solid fa-clock text-lg"></i>
+            <span class="text-[9px] font-mono mt-1 font-bold">Salat</span>
+        </button>
+
+        <!-- Tab 2: Bug Hub -->
+        <button onclick="switchTab('bug', this)" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl text-purple-400 transition-all floating-icon-delayed">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+            <span class="text-[9px] font-mono mt-0.5 font-bold">Hub</span>
+        </button>
+
+        <!-- Tab 3: Tools -->
+        <button onclick="switchTab('tools', this)" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl text-red-500 transition-all floating-icon">
+            <i class="fa-solid fa-screwdriver-wrench text-lg"></i>
+            <span class="text-[9px] font-mono mt-1 font-bold">Tools</span>
+        </button>
+
+        <!-- Tab 4: Owner Dashboard -->
+        <button id="owner-dock-btn" onclick="switchTab('owner', this)" class="flex flex-col items-center justify-center w-14 h-14 rounded-xl text-slate-500 transition-all floating-icon-delayed">
+            <i class="fa-solid fa-user-gear text-lg"></i>
+            <span class="text-[9px] font-mono mt-1 font-bold">Owner</span>
+        </button>
+        
+    </div>
+
+    <!-- Custom Modal System Alert UI -->
+    <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm hidden px-4">
+        <div id="modal-box" class="bg-[#0a0a0f] border rounded-2xl p-6 w-full max-w-xs text-center shadow-2xl">
+            <div id="modal-icon-container" class="w-12 h-12 rounded-full flex items-center justify-center text-xl mx-auto mb-3"></div>
+            <h3 id="modal-title" class="font-orbitron font-bold text-sm tracking-widest mb-1">ALERT</h3>
+            <p id="modal-desc" class="text-xs text-slate-400 leading-relaxed mb-5">Description</p>
+            <button onclick="closeModal()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 font-mono text-xs font-bold text-white rounded-lg uppercase tracking-wider">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE AND SCRIPT MODULE SYSTEM INTEGRATION -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Database Firebase Server
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'antlezing-vip-panel-v6';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                apiKey: "AIzaSyAs-demo-key-for-local-testing",
+                authDomain: "demo-app.firebaseapp.com",
+                projectId: "demo-app",
+                storageBucket: "demo-app.appspot.com",
+                messagingSenderId: "1234567890",
+                appId: "1:1234567890:web:abcdef123456"
+              };
+
+        let db, auth;
+        let isCloudConnected = false;
+
+        // Inisialisasi Firebase & Autentikasi Anonim (Sesuai Aturan Mandatory Rule 3)
+        async function connectToCloudDB() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Autentikasi sebelum kueri
+                let user;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    user = await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    user = await signInAnonymously(auth);
+                }
+
+                if (user) {
+                    isCloudConnected = true;
+                    console.log("Connected to Real-time Cloud DB! UID:", auth.currentUser.uid);
+                    listenToCloudAccounts();
+                }
+            } catch (e) {
+                console.error("Firebase connection failed, switching to Local storage fallback:", e);
+                isCloudConnected = false;
+                loadAccountsFromLocalStorage();
+            }
+        }
+
+        // Jalankan koneksi saat window dimuat
+        window.onload = function() {
+            connectToCloudDB();
+            updatePrayerTimes();
+        };
+
+        // --- SISTEM DATA FALLBACK & UTAMA ---
+        let currentLoggedInUser = "";
+        let currentLoggedInRole = "USER";
+        let activeProfilePic = "https://placehold.co/100x100/312e81/ffffff?text=VIP";
+        let userExpiryTime = null; 
+
+        let forceOwnerClickCount = 0;
+        let selectedUserToExtend = ""; 
+
+        // Database Default
+        let registeredAccounts = [
+            { user: "hoho", pass: "hehe", role: "OWNER", isBanned: false, banReason: "" }
+        ];
+
+        // Memuat backup jika offline
+        function loadAccountsFromLocalStorage() {
+            const data = localStorage.getItem("panel_v4_accounts");
+            if (data) {
+                registeredAccounts = JSON.parse(data);
+            }
+            updateAccountsTable();
+        }
+
+        // Mendengarkan Pembaruan Firestore secara real-time (Rule 1 & Rule 2)
+        function listenToCloudAccounts() {
+            if (!isCloudConnected) return;
+            const q = collection(db, 'artifacts', appId, 'public', 'data', 'accounts');
+            onSnapshot(q, (snapshot) => {
+                registeredAccounts = [];
+                snapshot.forEach((doc) => {
+                    registeredAccounts.push({ user: doc.id, ...doc.data() });
+                });
+                
+                // Pastikan akun utama Owner "hoho" selalu ada
+                if (!registeredAccounts.some(acc => acc.user === "hoho")) {
+                    createDefaultOwnerAccount();
+                }
+                
+                localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                updateAccountsTable();
+                
+                // Kicker Real-time (Auto-Kick jika dibanned admin dari HP lain)
+                checkCurrentSessionState();
+            }, (error) => {
+                console.error("Firestore onSnapshot error:", error);
+                loadAccountsFromLocalStorage();
+            });
+        }
+
+        async function createDefaultOwnerAccount() {
+            if (!isCloudConnected) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', 'hoho');
+                await setDoc(docRef, {
+                    pass: 'hehe',
+                    role: 'OWNER',
+                    expiry: 'never',
+                    isBanned: false,
+                    banReason: ''
+                });
+            } catch (err) {
+                console.error("Failed to create default owner:", err);
+            }
+        }
+
+        // Memeriksa status sesi secara berkala (Auto-Kick)
+        function checkCurrentSessionState() {
+            if (!currentLoggedInUser) return;
+            const currentAcc = registeredAccounts.find(acc => acc.user === currentLoggedInUser);
+            
+            if (currentAcc) {
+                if (currentAcc.isBanned) {
+                    handleLogout();
+                    showModal("AKUN TERBLOKIR", "Akun telah di blok oleh own", "ERROR");
+                }
+                if (currentAcc.expiry && currentAcc.expiry !== "never" && Date.now() > currentAcc.expiry) {
+                    handleLogout();
+                    showModal("EXPIRED KEY", "Masa berlaku akun Anda telah berakhir.", "ERROR");
+                }
+            }
+        }
+
+        // --- SISTEM SYNTH AUDIO (WEB AUDIO API) ---
+        let audioCtx;
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(780, audioCtx.currentTime + 0.12);
+                    gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.25);
+                    gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+                }
+            } catch (e) {
+                console.log("AudioContext blocked", e);
+            }
+        }
+
+        // --- AUTENTIKASI MASUK ---
+        async function handleLoginAttempt() {
+            playSound('click');
+            const userIn = document.getElementById("login-user").value.trim();
+            const passIn = document.getElementById("login-pass").value.trim();
+
+            const found = registeredAccounts.find(acc => acc.user === userIn && acc.pass === passIn);
+
+            if (found) {
+                if (found.isBanned) {
+                    playSound('error');
+                    showModal("AKUN TERBLOKIR", "Akun telah di blok oleh own", "ERROR");
+                    return;
+                }
+
+                if (found.expiry && found.expiry !== "never" && Date.now() > found.expiry) {
+                    playSound('error');
+                    showModal("EXPIRED KEY", "Akun Anda telah kedaluwarsa.", "ERROR");
+                    return;
+                }
+
+                currentLoggedInUser = found.user;
+                currentLoggedInRole = found.role;
+                forceOwnerClickCount = 0; 
+
+                document.getElementById("header-user-display").innerText = found.user;
+                document.getElementById("display-username").innerText = found.user;
+                document.getElementById("display-role").innerText = found.role;
+
+                if (found.expiry && found.expiry !== "never") {
+                    userExpiryTime = found.expiry;
+                    startExpiryWatcher();
+                } else {
+                    userExpiryTime = null;
+                    document.getElementById("display-expiry-badge").innerText = "Exp: Selamanya";
+                }
+
+                if (found.avatar) {
+                    activeProfilePic = found.avatar;
+                    updateAvatarElements();
+                }
+
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("main-app-header").classList.remove("hidden");
+                document.getElementById("app-interface").classList.remove("hidden");
+                document.getElementById("dock-bar").classList.remove("hidden");
+
+                const firstTab = document.getElementById("dock-bar").querySelectorAll('button')[0];
+                switchTab('panel', firstTab);
+
+                updatePasswordRequestUI();
+                playSound('success');
+                showModal("ACCESS GRANTED", `Selamat datang kembali, ${found.user}!`, "SUCCESS");
+                updateAccountsTable();
+                updatePrayerTimes();
+            } else {
+                playSound('error');
+                showModal("AUTH FAILED", "Username atau Password salah.", "ERROR");
+            }
+        }
+
+        // --- REAL-TIME AUTO-KICK WATCHER ---
+        setInterval(() => {
+            checkCurrentSessionState();
+        }, 2500);
+
+        // --- EXPIRY REALTIME MONITOR ---
+        let expiryInterval = null;
+        function startExpiryWatcher() {
+            if (expiryInterval) clearInterval(expiryInterval);
+
+            expiryInterval = setInterval(() => {
+                if (!userExpiryTime) return;
+
+                const diff = userExpiryTime - Date.now();
+                if (diff <= 0) {
+                    clearInterval(expiryInterval);
+                    handleSessionExpired();
+                } else {
+                    const sec = Math.floor((diff / 1000) % 60);
+                    const min = Math.floor((diff / 1000 / 60) % 60);
+                    const hr = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                    document.getElementById("display-expiry-badge").innerText = `Exp: ${hr}j ${min}m ${sec}d`;
+                }
+            }, 1000);
+        }
+
+        function handleSessionExpired() {
+            playSound('error');
+            handleLogout();
+            showModal("EXPIRED KEY", "Masa berlaku akun Anda telah berakhir.", "ERROR");
+        }
+
+        // --- JAM DIGITAL SORE REALTIME ---
+        function startLiveClock() {
+            setInterval(() => {
+                const now = new Date();
+                const hrs = String(now.getHours()).padStart(2, '0');
+                const mins = String(now.getMinutes()).padStart(2, '0');
+                const secs = String(now.getSeconds()).padStart(2, '0');
+                const clockEl = document.getElementById("live-clock");
+                if (clockEl) clockEl.innerText = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+        startLiveClock();
+
+        // --- SISTEM ROUTING TAB ---
+        async function switchTab(tabName, element) {
+            playSound('click');
+
+            // PROTEKSI DETEKSI PENYUSUP AUTO-BAN 3X (Role UserVIP)
+            if (tabName === 'owner' && currentLoggedInRole !== 'OWNER') {
+                forceOwnerClickCount++;
+                playSound('error');
+
+                if (forceOwnerClickCount >= 3) {
+                    executeAutoBan();
+                } else {
+                    const sisa = 3 - forceOwnerClickCount;
+                    showModal("ACCESS DENIED", `Halaman ini terlarang! Mengakses secara paksa ${sisa}x lagi akan memblokir akun Anda secara otomatis.`, "REJECTED");
+                }
+                return;
+            }
+
+            document.getElementById("tab-panel-content").classList.add("hidden");
+            document.getElementById("tab-bug-content").classList.add("hidden");
+            document.getElementById("tab-tools-content").classList.add("hidden");
+            document.getElementById("tab-owner-content").classList.add("hidden");
+
+            const allButtons = document.getElementById("dock-bar").querySelectorAll('button');
+            allButtons.forEach(btn => {
+                btn.classList.remove("active-squircle", "text-white");
+                if(btn === allButtons[0]) btn.classList.add("text-blue-400");
+                if(btn === allButtons[1]) btn.classList.add("text-purple-400");
+                if(btn === allButtons[2]) btn.classList.add("text-red-500");
+                if(btn === allButtons[3]) btn.classList.add("text-slate-500");
+            });
+
+            document.getElementById(`tab-${tabName}-content`).classList.remove("hidden");
+            element.classList.remove("text-blue-400", "text-purple-400", "text-red-500", "text-slate-500");
+            element.classList.add("active-squircle", "text-white");
+        }
+
+        // MEKANISME EKSEKUSI AUTO-BAN (Sesuai Syarat Mandat Update v6)
+        async function executeAutoBan() {
+            if (isCloudConnected && currentLoggedInUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', currentLoggedInUser);
+                    await updateDoc(docRef, {
+                        isBanned: true,
+                        banReason: "Akun telah di blok oleh own"
+                    });
+                } catch (e) {
+                    console.error(e);
+                }
+            } else {
+                const activeIndex = registeredAccounts.findIndex(acc => acc.user === currentLoggedInUser);
+                if (activeIndex !== -1) {
+                    registeredAccounts[activeIndex].isBanned = true;
+                    registeredAccounts[activeIndex].banReason = "Akun telah di blok oleh own";
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                }
+            }
+
+            playSound('error');
+            handleLogout();
+            showModal("AKUN DIBLOKIR", "Akun telah di blok oleh own", "REJECTED");
+        }
+
+        // --- LACI HAMBURGER SIDEBAR ---
+        function toggleSidebar(open) {
+            playSound('click');
+            const drawer = document.getElementById("sidebar-drawer");
+            const overlay = document.getElementById("sidebar-overlay");
+
+            if (open) {
+                drawer.classList.remove("-translate-x-full");
+                overlay.classList.remove("hidden");
+                updatePasswordRequestUI();
+            } else {
+                drawer.classList.add("-translate-x-full");
+                overlay.classList.add("hidden");
+            }
+        }
+
+        // --- PILIH FOTO DARI ALBUM PROFIL ---
+        function triggerProfilePicUpload() {
+            playSound('click');
+            document.getElementById("profile-pic-input").click();
+        }
+
+        async function handleProfilePicChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                activeProfilePic = e.target.result;
+                updateAvatarElements();
+
+                if (isCloudConnected && currentLoggedInUser) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', currentLoggedInUser);
+                        await updateDoc(docRef, { avatar: activeProfilePic });
+                        playSound('success');
+                        showModal("AVATAR UPDATED", "Foto profil diperbarui langsung ke Cloud Database.", "SUCCESS");
+                    } catch (err) {
+                        console.error(err);
+                    }
+                } else if (currentLoggedInUser) {
+                    const activeIndex = registeredAccounts.findIndex(acc => acc.user === currentLoggedInUser);
+                    if (activeIndex !== -1) {
+                        registeredAccounts[activeIndex].avatar = activeProfilePic;
+                        localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                        playSound('success');
+                        showModal("AVATAR UPDATED", "Foto profil diperbarui lokal.", "SUCCESS");
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateAvatarElements() {
+            document.getElementById("sidebar-avatar").src = activeProfilePic;
+            document.getElementById("header-avatar").src = activeProfilePic;
+            document.getElementById("detail-avatar").src = activeProfilePic;
+        }
+
+        // --- ALUR REQUEST GANTI SANDI DENGAN PERSETUJUAN OWNER ---
+        async function requestPasswordChange() {
+            playSound('click');
+            const newPwd = document.getElementById("new-pwd-input").value.trim();
+
+            if (!newPwd) {
+                playSound('error');
+                showModal("PASSWORD EMPTY", "Silakan masukkan sandi baru yang ingin diajukan.", "ERROR");
+                return;
+            }
+
+            const requestData = {
+                newPwd: newPwd,
+                status: "pending"
+            };
+
+            if (isCloudConnected && currentLoggedInUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', currentLoggedInUser);
+                    await updateDoc(docRef, { pwdRequest: requestData });
+                    playSound('success');
+                    showModal("REQUEST SUBMITTED", "Pengajuan ganti password berhasil dikirim ke Owner via Cloud.", "SUCCESS");
+                    document.getElementById("new-pwd-input").value = "";
+                } catch (err) {
+                    console.error("Cloud password request error:", err);
+                }
+            } else if (currentLoggedInUser) {
+                const activeIndex = registeredAccounts.findIndex(acc => acc.user === currentLoggedInUser);
+                if (activeIndex !== -1) {
+                    registeredAccounts[activeIndex].pwdRequest = requestData;
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                    document.getElementById("new-pwd-input").value = "";
+                    playSound('success');
+                    showModal("REQUEST SUBMITTED", "Pengajuan ganti password berhasil disimpan lokal.", "SUCCESS");
+                    updatePasswordRequestUI();
+                }
+            }
+        }
+
+        function updatePasswordRequestUI() {
+            const currentAcc = registeredAccounts.find(acc => acc.user === currentLoggedInUser);
+            const statusLabel = document.getElementById("pwd-request-status");
+            if (!statusLabel || !currentAcc) return;
+
+            if (currentAcc.pwdRequest) {
+                const req = currentAcc.pwdRequest;
+                if (req.status === "pending") {
+                    statusLabel.className = "text-[9px] font-mono text-amber-500 mt-1 uppercase text-center font-bold animate-pulse";
+                    statusLabel.innerText = `Menunggu Acc: -> (${req.newPwd})`;
+                } else if (req.status === "approved") {
+                    statusLabel.className = "text-[9px] font-mono text-emerald-500 mt-1 uppercase text-center font-bold";
+                    statusLabel.innerText = "Pengajuan di-Acc Owner!";
+                } else if (req.status === "rejected") {
+                    statusLabel.className = "text-[9px] font-mono text-rose-500 mt-1 uppercase text-center font-bold";
+                    statusLabel.innerText = "Pengajuan Ditolak Owner!";
+                }
+            } else {
+                statusLabel.className = "text-[9px] font-mono text-slate-500 mt-1 uppercase text-center";
+                statusLabel.innerText = "Belum ada pengajuan";
+            }
+        }
+
+        // --- SIMULASI DOWNLOAD VIDEO NO WATERMARK ---
+        function simulateDownloader() {
+            const url = document.getElementById("downloader-url").value.trim();
+            if (!url) {
+                playSound('error');
+                showModal("MISSING URL", "Silakan masukkan tautan video terlebih dahulu.", "ERROR");
+                return;
+            }
+
+            playSound('click');
+            const loader = document.getElementById("downloader-loader");
+            const progressBar = document.getElementById("downloader-progress");
+            const percentLabel = document.getElementById("downloader-percent");
+
+            loader.classList.remove("hidden");
+            progressBar.style.width = "0%";
+            percentLabel.innerText = "0";
+
+            let currentProgress = 0;
+            const downloadInterval = setInterval(() => {
+                currentProgress += Math.floor(Math.random() * 15) + 5;
+                if (currentProgress >= 100) {
+                    currentProgress = 100;
+                    clearInterval(downloadInterval);
+                    playSound('success');
+                    
+                    setTimeout(() => {
+                        loader.classList.add("hidden");
+                        document.getElementById("downloader-url").value = "";
+                        showModal("DOWNLOAD BERHASIL", "Video berhasil di-render tanpa watermark dan disimpan.", "SUCCESS");
+                    }, 500);
+                }
+                progressBar.style.width = `${currentProgress}%`;
+                percentLabel.innerText = currentProgress;
+            }, 300);
+        }
+
+        // --- EKSEKUSI DAN TAMPILAN BUG SUKSES ---
+        function triggerSimulatedAttack() {
+            const targetNum = document.getElementById("bug-target-phone").value.trim();
+            if (!targetNum) {
+                playSound('error');
+                showModal("MISSING TARGET", "Silakan ketik nomor telepon target terlebih dahulu.", "ERROR");
+                return;
+            }
+
+            playSound('success');
+            
+            let formattedNum = targetNum;
+            if (targetNum.length > 8) {
+                formattedNum = targetNum.substring(0, 8) + "•••";
+            }
+
+            document.getElementById("bug-success-target-num").innerText = formattedNum;
+            document.getElementById("bug-success-modal").classList.remove("hidden");
+        }
+
+        // --- OWNER: CRATE ACCOUNT DENGAN TIMER EXPIRED ---
+        async function handleCreateAccount() {
+            playSound('click');
+            const newU = document.getElementById("new-username").value.trim();
+            const newP = document.getElementById("new-password").value.trim();
+            const duration = document.getElementById("new-expiry").value;
+
+            if (!newU || !newP) {
+                playSound('error');
+                showModal("INPUT ERROR", "Username dan password tidak boleh kosong.", "ERROR");
+                return;
+            }
+
+            if (registeredAccounts.some(acc => acc.user === newU)) {
+                playSound('error');
+                showModal("DUPLICATE KEY", "Username tersebut sudah terdaftar.", "ERROR");
+                return;
+            }
+
+            let expiryTime = "never";
+            if (duration !== "never") {
+                const minutes = parseInt(duration);
+                expiryTime = Date.now() + (minutes * 60 * 1000);
+            }
+
+            const newAcc = {
+                pass: newP, 
+                role: "USERVIP",
+                expiry: expiryTime,
+                isBanned: false,
+                banReason: "",
+                avatar: ""
+            };
+
+            if (isCloudConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', newU);
+                    await setDoc(docRef, newAcc);
+                    playSound('success');
+                    showModal("CRATE SUCCESS", `Kunci akun [${newU}] berhasil disimpan di Cloud Server. Bisa login di HP lain!`, "SUCCESS");
+                } catch (e) {
+                    console.error("Cloud account creation failed:", e);
+                }
+            } else {
+                registeredAccounts.push({ user: newU, ...newAcc });
+                localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                playSound('success');
+                showModal("CRATE SUCCESS", `Kunci lokal [${newU}] berhasil disimpan (Mode Offline).`, "SUCCESS");
+                updateAccountsTable();
+            }
+
+            document.getElementById("new-username").value = "";
+            document.getElementById("new-password").value = "";
+        }
+
+        // --- MODAL & FUNGSI PERPANJANG AKUN ---
+        function openExtendModal(username) {
+            playSound('click');
+            selectedUserToExtend = username;
+            document.getElementById("extend-username-target").innerText = username;
+            document.getElementById("extend-modal").classList.remove("hidden");
+        }
+
+        function closeExtendModal() {
+            playSound('click');
+            document.getElementById("extend-modal").classList.add("hidden");
+        }
+
+        async function submitExtendAccount() {
+            const addedDuration = document.getElementById("extend-duration-select").value;
+            const userIdx = registeredAccounts.findIndex(acc => acc.user === selectedUserToExtend);
+
+            if (userIdx !== -1) {
+                let currentExpiry = registeredAccounts[userIdx].expiry;
+
+                if (!currentExpiry || currentExpiry === "never" || Date.now() > currentExpiry) {
+                    currentExpiry = Date.now();
+                }
+
+                let nextExpiry = "never";
+                if (addedDuration !== "never") {
+                    const minutesToAdd = parseInt(addedDuration);
+                    nextExpiry = currentExpiry + (minutesToAdd * 60 * 1000);
+                }
+
+                if (isCloudConnected) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', selectedUserToExtend);
+                        await updateDoc(docRef, { expiry: nextExpiry });
+                        playSound('success');
+                        closeExtendModal();
+                        showModal("LENS TERUPDATE", `Masa berlaku akun [${selectedUserToExtend}] diperbarui di Cloud Database!`, "SUCCESS");
+                    } catch (err) {
+                        console.error(err);
+                    }
+                } else {
+                    registeredAccounts[userIdx].expiry = nextExpiry;
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                    playSound('success');
+                    closeExtendModal();
+                    showModal("LENS TERUPDATE", `Masa berlaku akun [${selectedUserToExtend}] berhasil diperpanjang!`, "SUCCESS");
+                    updateAccountsTable();
+                }
+            }
+        }
+
+        // --- SISTEM BAN & UNBAN MANUAL OLEH OWNER ---
+        async function banAccountManual(username) {
+            playSound('click');
+            if (isCloudConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                    await updateDoc(docRef, {
+                        isBanned: true,
+                        banReason: "Akun telah di blok oleh own"
+                    });
+                    playSound('success');
+                    showModal("AKUN DIBAN", `Akun [${username}] berhasil diblokir manual di Cloud.`, "SUCCESS");
+                } catch (err) {
+                    console.error(err);
+                }
+            } else {
+                const userIdx = registeredAccounts.findIndex(acc => acc.user === username);
+                if (userIdx !== -1) {
+                    registeredAccounts[userIdx].isBanned = true;
+                    registeredAccounts[userIdx].banReason = "Akun telah di blok oleh own";
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                    
+                    playSound('success');
+                    showModal("AKUN DIBAN", `Akun [${username}] berhasil diblokir manual oleh Owner.`, "SUCCESS");
+                    updateAccountsTable();
+                }
+            }
+        }
+
+        async function unbanAccount(username) {
+            playSound('click');
+            if (isCloudConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                    await updateDoc(docRef, {
+                        isBanned: false,
+                        banReason: ""
+                    });
+                    playSound('success');
+                    showModal("BLOKIR DIBUKA", `Akun [${username}] dipulihkan dari daftar blokir Cloud.`, "SUCCESS");
+                } catch (err) {
+                    console.error(err);
+                }
+            } else {
+                const userIdx = registeredAccounts.findIndex(acc => acc.user === username);
+                if (userIdx !== -1) {
+                    registeredAccounts[userIdx].isBanned = false;
+                    registeredAccounts[userIdx].banReason = "";
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                    
+                    playSound('success');
+                    showModal("BLOKIR DIBUKA", `Akun [${username}] dipulihkan dari daftar blokir.`, "SUCCESS");
+                    updateAccountsTable();
+                }
+            }
+        }
+
+        async function deleteAccount(username) {
+            playSound('click');
+            if (username === "hoho") {
+                playSound('error');
+                showModal("DENIED", "Akun master Owner tidak dapat dihapus.", "ERROR");
+                return;
+            }
+
+            if (isCloudConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                    await deleteDoc(docRef);
+                    playSound('success');
+                    showModal("ACC DELETED", `Akun [${username}] dihapus dari Cloud Server.`, "SUCCESS");
+                } catch (err) {
+                    console.error(err);
+                }
+            } else {
+                registeredAccounts = registeredAccounts.filter(acc => acc.user !== username);
+                localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                updateAccountsTable();
+            }
+        }
+
+        // --- OWNER ACTION PERSETUJUAN GANTI SANDI ---
+        async function approvePasswordChange(username, approved) {
+            playSound('click');
+            const userIdx = registeredAccounts.findIndex(acc => acc.user === username);
+            if (userIdx !== -1) {
+                const req = registeredAccounts[userIdx].pwdRequest;
+                if (!req) return;
+
+                let nextStatus = approved ? "approved" : "rejected";
+                let updatePayload = {
+                    "pwdRequest.status": nextStatus
+                };
+
+                if (approved) {
+                    updatePayload.pass = req.newPwd;
+                }
+
+                if (isCloudConnected) {
+                    try {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'accounts', username);
+                        await updateDoc(docRef, updatePayload);
+                        if (approved) {
+                            showModal("ACC DISETUJUI", `Password baru untuk [${username}] sukses diterapkan ke Cloud.`, "SUCCESS");
+                        } else {
+                            showModal("ACC DITOLAK", `Permintaan ganti password [${username}] telah ditolak.`, "REJECTED");
+                        }
+                    } catch (err) {
+                        console.error(err);
+                    }
+                } else {
+                    if (approved) {
+                        registeredAccounts[userIdx].pass = req.newPwd;
+                        registeredAccounts[userIdx].pwdRequest.status = "approved";
+                        showModal("ACC DISETUJUI", `Password baru untuk [${username}] sukses diterapkan.`, "SUCCESS");
+                    } else {
+                        registeredAccounts[userIdx].pwdRequest.status = "rejected";
+                        showModal("ACC DITOLAK", `Permintaan ganti password [${username}] telah ditolak.`, "REJECTED");
+                    }
+                    localStorage.setItem("panel_v4_accounts", JSON.stringify(registeredAccounts));
+                    updateAccountsTable();
+                }
+            }
+        }
+
+        // --- RENDERING DATABASE AKUN, BLOKIR & PERSETUJUAN ---
+        function updateAccountsTable() {
+            const tableBox = document.getElementById("user-list-box");
+            const bannedBox = document.getElementById("banned-list-box");
+            const pwdRequestBox = document.getElementById("pwd-requests-box");
+            
+            if(!tableBox || !bannedBox || !pwdRequestBox) return;
+
+            tableBox.innerHTML = "";
+            bannedBox.innerHTML = "";
+            pwdRequestBox.innerHTML = "";
+
+            let emptyBanned = true;
+            let emptyActive = true;
+            let emptyRequests = true;
+
+            registeredAccounts.forEach(acc => {
+                if (acc.user === "hoho") return;
+
+                // Render Password Change Request
+                if (acc.pwdRequest && acc.pwdRequest.status === "pending") {
+                    emptyRequests = false;
+                    const reqRow = document.createElement("div");
+                    reqRow.className = "flex justify-between items-center bg-[#130d22] p-2.5 border border-purple-500/20 rounded-xl";
+                    reqRow.innerHTML = `
+                        <div>
+                            <span class="text-purple-400 font-bold">${acc.user}</span>
+                            <span class="text-slate-400 text-[10px]"> -> Minta: <strong class="text-slate-100">${acc.pwdRequest.newPwd}</strong></span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approvePasswordChange('${acc.user}', true)" class="bg-emerald-600 hover:bg-emerald-500 text-white w-6 h-6 rounded flex items-center justify-center text-xs" title="Setuju"><i class="fa-solid fa-check"></i></button>
+                            <button onclick="approvePasswordChange('${acc.user}', false)" class="bg-rose-600 hover:bg-rose-500 text-white w-6 h-6 rounded flex items-center justify-center text-xs" title="Tidak Setuju"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    `;
+                    pwdRequestBox.appendChild(reqRow);
+                }
+
+                // Render Banned Accounts
+                if (acc.isBanned) {
+                    emptyBanned = false;
+                    const bannedRow = document.createElement("div");
+                    bannedRow.className = "flex justify-between items-center bg-[#1c0808] p-2.5 rounded-lg border border-rose-950/50";
+                    bannedRow.innerHTML = `
+                        <div>
+                            <span class="text-rose-400 font-bold font-sans">${acc.user}</span>
+                            <p class="text-[9px] text-slate-400 mt-0.5">Alasan: <span class="text-rose-300 font-sans">${acc.banReason || "Penetrasi sistem paksa"}</span></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="unbanAccount('${acc.user}')" class="text-emerald-500 hover:text-emerald-400 px-1 text-sm" title="Buka Blokir"><i class="fa-solid fa-lock-open"></i></button>
+                            <button onclick="deleteAccount('${acc.user}')" class="text-rose-600 hover:text-rose-500 px-1 text-sm"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    `;
+                    bannedBox.appendChild(bannedRow);
+                } else {
+                    // Render Active Accounts
+                    emptyActive = false;
+                    let timeInfo = "Lifetime";
+                    let isExpired = false;
+
+                    if (acc.expiry && acc.expiry !== "never") {
+                        const remain = acc.expiry - Date.now();
+                        if (remain <= 0) {
+                            timeInfo = "Expired";
+                            isExpired = true;
+                        } else {
+                            const mins = Math.ceil(remain / 1000 / 60);
+                            if (mins >= 1440) {
+                                timeInfo = `${Math.ceil(mins / 1440)} Hari`;
+                            } else if (mins >= 60) {
+                                timeInfo = `${Math.ceil(mins / 60)} Jam`;
+                            } else {
+                                timeInfo = `${mins} Menit`;
+                            }
+                        }
+                    }
+
+                    const badgeClass = isExpired ? "bg-red-950 text-red-400" : "bg-emerald-950 text-emerald-400";
+
+                    const row = document.createElement("div");
+                    row.className = "flex justify-between items-center bg-[#0d0d14] p-2 rounded-lg border border-slate-800/60";
+                    row.innerHTML = `
+                        <div>
+                            <span class="text-emerald-400 font-bold">${acc.user}</span> 
+                            <span class="text-slate-500"> (••••••••)</span>
+                            <span class="text-[9px] ${badgeClass} px-1.5 py-0.5 rounded ml-1 font-bold">${timeInfo}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="banAccountManual('${acc.user}')" class="text-rose-400 hover:text-rose-300 text-sm" title="Blokir Manual"><i class="fa-solid fa-ban"></i></button>
+                            <button onclick="openExtendModal('${acc.user}')" class="text-purple-400 hover:text-purple-300 text-sm" title="Perpanjang Lisensi"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button onclick="deleteAccount('${acc.user}')" class="text-red-500 hover:text-red-400 text-sm"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    `;
+                    tableBox.appendChild(row);
+                }
+            });
+
+            if (emptyActive) {
+                tableBox.innerHTML = `<span class="text-slate-600 italic block text-center py-2 text-[10px]">Belum ada pengguna VIP terdaftar</span>`;
+            }
+            if (emptyBanned) {
+                bannedBox.innerHTML = `<span class="text-slate-600 italic block text-center py-2 text-[10px]">Bersih, tidak ada akun yang terblokir</span>`;
+            }
+            if (emptyRequests) {
+                pwdRequestBox.innerHTML = `<span class="text-slate-600 italic block text-center py-2 text-[10px]">Tidak ada pengajuan ganti sandi aktif</span>`;
+            }
+        }
+
+        // --- NOTIFIKASI DIALOG UTAMA ---
+        function showModal(title, desc, type) {
+            document.getElementById("modal-title").innerText = title;
+            document.getElementById("modal-desc").innerText = desc;
+
+            const iconContainer = document.getElementById("modal-icon-container");
+            const modalBox = document.getElementById("modal-box");
+
+            if (type === "SUCCESS") {
+                modalBox.className = "bg-[#0a0a0f] border border-emerald-500 p-6 w-full max-w-xs text-center shadow-2xl rounded-2xl";
+                iconContainer.className = "w-12 h-12 rounded-full bg-emerald-950/50 text-emerald-400 flex items-center justify-center text-xl mx-auto mb-3 shadow-[0_0_10px_rgba(16,185,129,0.2)]";
+                iconContainer.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+            } else {
+                modalBox.className = "bg-[#0a0a0f] border border-red-500 p-6 w-full max-w-xs text-center shadow-2xl rounded-2xl";
+                iconContainer.className = "w-12 h-12 rounded-full bg-red-950/50 text-red-500 flex items-center justify-center text-xl mx-auto mb-3 shadow-[0_0_10px_rgba(239,68,68,0.2)]";
+                iconContainer.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+            }
+
+            document.getElementById("custom-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById("custom-modal").classList.add("hidden");
+        }
+
+        function closeBugSuccessModal() {
+            playSound('click');
+            document.getElementById("bug-success-modal").classList.add("hidden");
+            document.getElementById("bug-target-phone").value = "";
+        }
+
+        function handleLogout() {
+            currentLoggedInUser = "";
+            currentLoggedInRole = "USER";
+            userExpiryTime = null;
+            if (expiryInterval) clearInterval(expiryInterval);
+
+            document.getElementById("login-screen").classList.remove("hidden");
+            document.getElementById("main-app-header").classList.add("hidden");
+            document.getElementById("app-interface").classList.add("hidden");
+            document.getElementById("dock-bar").classList.add("hidden");
+        }
+
+        // --- JADWAL SALAT OFFLINE REAL-TIME INDONESIA ---
+        const prayerDataOffline = {
+            "Bandar Lampung": { subuh: "04:41", dzuhur: "12:01", ashar: "15:22", maghrib: "17:59", isya: "19:12" },
+            "Jakarta": { subuh: "04:45", dzuhur: "12:04", ashar: "15:25", maghrib: "18:01", isya: "19:15" },
+            "Bandung": { subuh: "04:42", dzuhur: "12:01", ashar: "15:21", maghrib: "17:58", isya: "19:13" },
+            "Surabaya": { subuh: "04:21", dzuhur: "11:40", ashar: "15:00", maghrib: "17:36", isya: "18:50" },
+            "Medan": { subuh: "04:58", dzuhur: "12:28", ashar: "15:52", maghrib: "18:35", isya: "19:49" },
+            "Makassar": { subuh: "04:43", dzuhur: "12:02", ashar: "15:24", maghrib: "17:58", isya: "19:12" },
+            "Balikpapan": { subuh: "04:47", dzuhur: "12:09", ashar: "15:32", maghrib: "18:11", isya: "19:25" }
+        };
+
+        function updatePrayerTimes() {
+            const selectedCity = document.getElementById("prayer-city-select").value;
+            const timings = prayerDataOffline[selectedCity];
+            const grid = document.getElementById("prayer-times-grid");
+            if (!timings || !grid) return;
+
+            grid.innerHTML = "";
+
+            const prayerList = [
+                { name: "Subuh", time: timings.subuh, icon: "fa-cloud-sun-rain" },
+                { name: "Dzuhur", time: timings.dzuhur, icon: "fa-sun" },
+                { name: "Ashar", time: timings.ashar, icon: "fa-cloud-sun" },
+                { name: "Maghrib", time: timings.maghrib, icon: "fa-circle-down" },
+                { name: "Isya", time: timings.isya, icon: "fa-moon" }
+            ];
+
+            prayerList.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "bg-[#0c0d14] border border-slate-800/80 rounded-xl p-3 flex items-center justify-between shadow-sm hover:border-emerald-500/30 transition-all";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500 text-sm"><i class="fa-solid ${p.icon}"></i></span>
+                        <div>
+                            <span class="text-xs text-slate-400 block font-semibold">${p.name}</span>
+                            <span class="text-sm font-mono font-bold text-slate-200">${p.time}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Realtime Countdown Waktu Salat Terdekat
+        setInterval(() => {
+            const selectedCity = document.getElementById("prayer-city-select");
+            if (!selectedCity) return;
+            
+            const city = selectedCity.value;
+            const timings = prayerDataOffline[city];
+            if (!timings) return;
+
+            const now = new Date();
+            const nowSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+            const parseToSeconds = (timeStr) => {
+                const [h, m] = timeStr.split(":").map(Number);
+                return h * 3600 + m * 60;
+            };
+
+            const prayerList = [
+                { name: "Subuh", sec: parseToSeconds(timings.subuh) },
+                { name: "Dzuhur", sec: parseToSeconds(timings.dzuhur) },
+                { name: "Ashar", sec: parseToSeconds(timings.ashar) },
+                { name: "Maghrib", sec: parseToSeconds(timings.maghrib) },
+                { name: "Isya", sec: parseToSeconds(timings.isya) }
+            ];
+
+            let nextPrayer = null;
+            for (let p of prayerList) {
+                if (p.sec > nowSeconds) {
+                    nextPrayer = p;
+                    break;
+                }
+            }
+
+            if (!nextPrayer) {
+                nextPrayer = { name: "Subuh (Besok)", sec: prayerList[0].sec + 24 * 3600 };
+            }
+
+            const diffSeconds = nextPrayer.sec - nowSeconds;
+            const hrs = Math.floor(diffSeconds / 3600);
+            const mins = Math.floor((diffSeconds % 3600) / 60);
+            const secs = diffSeconds % 60;
+
+            const formatNum = (num) => String(num).padStart(2, '0');
+
+            document.getElementById("next-prayer-countdown").innerText = `${formatNum(hrs)}:${formatNum(mins)}:${formatNum(secs)}`;
+            document.getElementById("next-prayer-name").innerText = `${nextPrayer.name} • ${city}`;
+        }, 1000);
+
+        // --- JALUR KOMUNIKASI GLOBAL BINDING (Untuk Menghubungkan Inline HTML Event ke ES Modules) ---
+        window.handleLoginAttempt = handleLoginAttempt;
+        window.toggleSidebar = toggleSidebar;
+        window.triggerProfilePicUpload = triggerProfilePicUpload;
+        window.handleProfilePicChange = handleProfilePicChange;
+        window.requestPasswordChange = requestPasswordChange;
+        window.switchTab = switchTab;
+        window.simulateDownloader = simulateDownloader;
+        window.triggerSimulatedAttack = triggerSimulatedAttack;
+        window.handleCreateAccount = handleCreateAccount;
+        window.openExtendModal = openExtendModal;
+        window.closeExtendModal = closeExtendModal;
+        window.submitExtendAccount = submitExtendAccount;
+        window.banAccountManual = banAccountManual;
+        window.unbanAccount = unbanAccount;
+        window.deleteAccount = deleteAccount;
+        window.approvePasswordChange = approvePasswordChange;
+        window.closeModal = closeModal;
+        window.closeBugSuccessModal = closeBugSuccessModal;
+        window.updatePrayerTimes = updatePrayerTimes;
+        window.handleLogout = handleLogout;
+
+    </script>
+</body>
+</html>
